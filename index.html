@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حدث: الخيانة الكبرى</title>
+    <style>
+        body {
+            background-color: #000; /* خلفية سوداء قاتمة */
+            color: #fff; /* نص أبيض ناصع */
+            font-family: 'Courier New', Courier, monospace; /* خط الآلة الكاتبة */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        #text-container {
+            font-size: 1.5rem; /* حجم الخط مناسب للموبايل واللابتوب */
+            text-align: center;
+            max-width: 90%;
+            width: 800px;
+            line-height: 1.6;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .typed-line {
+            margin: 0 0 15px 0; /* مسافات بين الأسطر */
+            min-height: 1.2em;
+            word-wrap: break-word;
+        }
+
+        /* تأثير المؤشر الوامض */
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            background-color: #fff;
+            animation: blink 1s infinite;
+            vertical-align: bottom;
+        }
+
+        @keyframes blink { 
+            0%, 100% { opacity: 1; } 
+            50% { opacity: 0; } 
+        }
+
+        /* تنسيق العنوان */
+        .main-title {
+            font-size: 2rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+            color: #fff;
+        }
+
+        /* زر المساعدة في التشغيل إذا لزم الأمر */
+        #unmute-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            background: #333;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            display: none; /* مخفي افتراضياً */
+            font-family: sans-serif;
+            z-index: 999;
+        }
+
+        /* إخفاء عنصر مشغل يوتيوب بالكامل */
+        #youtube-player {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="text-container">
+        <!-- سيتم كتابة النص هنا -->
+    </div>
+
+    <button id="unmute-btn">تشغيل الصوت والموسيقى</button>
+
+    <!-- مشغل يوتيوب مخفي لإلغاء إظهار الفيديو وتشغيل الصوت فقط -->
+    <div id="youtube-player"></div>
+
+    <!-- صوت الآلة الكاتبة -->
+    <audio id="typewriter-sound" src="https://assets.codepen.io/605876/typewriter.mp3" preload="auto"></audio>
+
+    <!-- تحميل مكتبة YouTube Iframe API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        const container = document.getElementById('text-container');
+        const sound = document.getElementById('typewriter-sound');
+        const unmuteBtn = document.getElementById('unmute-btn');
+        let ytPlayer;
+
+        // دالة يتم استدعاؤها تلقائياً عند تحميل مكتبة يوتيوب
+        function onYouTubeIframeAPIReady() {
+            ytPlayer = new YT.Player('youtube-player', {
+                height: '0',
+                width: '0',
+                videoId: 'iFkQWgF3uWA', // معرف الأغنية المأخوذ من الرابط
+                playerVars: {
+                    'autoplay': 1,
+                    'controls': 0,
+                    'loop': 1,
+                    'playlist': 'iFkQWgF3uWA'
+                },
+                events: {
+                    'onReady': onPlayerReady
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            event.target.playVideo();
+        }
+
+        // نصوص الحدث
+        const eventLines = [
+            "🐍 VENOM 🐍",
+            "حدث: الخيانة الكبرى",
+            "___________________",
+            "\"الولاء لا يُختبر في الأيام الهادئة... بل في أصعب الليالي.\"",
+            "بعد سنوات من القوة والنفوذ، اجتمع جميع رجال فينوم في مكان واحد.",
+            "كان الزعيم يظن أنهم عائلته... وأنهم سيقفون معه حتى النهاية.",
+            "لكن الحقيقة كانت مختلفة.",
+            "في لحظة واحدة، أعلن الجميع خيانتهم له.",
+            "لم يبقَ بجانبه أحد.",
+            "وقف الزعيم وحيدًا، ينظر إلى الرجال الذين وثق بهم يومًا، وقد تحولوا إلى خصوم.",
+            "لم ينطق بكلمة...",
+            "ترك المكان بصمت، وهو يحمل خيبة أكبر من أي هزيمة.",
+            "لم يبقَ أمامه سوى طريق واحد...",
+            "التوجه إلى زعيم المافيا...",
+            "فرانشيسكو ماروني.",
+            "هل سيمنحه فرصة جديدة؟",
+            "أم ستكون هذه نهاية فينوم؟",
+            "الإجابة ستكون داخل الحدث...",
+            "⏰ استعدوا... الليلة ستتغير الموازين."
+        ];
+
+        let lineIndex = 0;
+        let charIndex = 0;
+        let currentP = null;
+        let cursorSpan = null;
+
+        function typeWriter() {
+            if (lineIndex < eventLines.length) {
+                if (charIndex === 0) {
+                    currentP = document.createElement('p');
+                    currentP.className = 'typed-line';
+                    if(lineIndex === 0) currentP.classList.add('main-title');
+                    
+                    // إضافة المؤشر
+                    cursorSpan = document.createElement('span');
+                    cursorSpan.className = 'cursor';
+                    cursorSpan.innerHTML = '&nbsp;';
+                    currentP.appendChild(cursorSpan);
+                    
+                    container.appendChild(currentP);
+                }
+
+                currentP.insertBefore(document.createTextNode(eventLines[lineIndex].charAt(charIndex)), cursorSpan);
+                charIndex++;
+
+                container.scrollTop = container.scrollHeight;
+
+                sound.currentTime = 0;
+                sound.play().catch(e => {
+                    // إظهار زر التشغيل اليدوي إذا منع المتصفح الصوت التلقائي
+                    unmuteBtn.style.display = 'block';
+                });
+
+                if (charIndex < eventLines[lineIndex].length) {
+                    setTimeout(typeWriter, 40); 
+                } else {
+                    cursorSpan.remove();
+                    lineIndex++;
+                    charIndex = 0;
+                    setTimeout(typeWriter, 1000);
+                }
+            }
+        }
+
+        window.onload = () => {
+            typeWriter();
+        };
+
+        // لتجاوز قيود المتصفح التي تمنع الصوت التلقائي
+        document.body.addEventListener('click', () => {
+            if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
+                ytPlayer.playVideo();
+            }
+            sound.play().catch(()=>{});
+            unmuteBtn.style.display = 'none';
+        }, { once: true });
+
+        unmuteBtn.addEventListener('click', () => {
+            if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
+                ytPlayer.playVideo();
+            }
+            sound.play();
+            unmuteBtn.style.display = 'none';
+        });
+
+    </script>
+</body>
+</html>
